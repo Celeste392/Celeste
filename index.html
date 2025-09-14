@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Celeste - Lassanama Designs</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts for modern typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Supabase for backend database -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- Feather Icons for clean icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    
+    <style>
+        /* Modern Theme Custom Properties */
+        :root {
+            --bg-main: #f7f9fc; /* Light grayish blue background */
+            --primary-accent: #3b82f6; /* Blue-500 */
+            --text-heading: #1e293b; /* Slate-800 */
+            --text-body: #475569;   /* Slate-600 */
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-body);
+            transition: background-color 0.3s;
+        }
+        /* Custom font for the logo */
+        .font-logo { font-family: 'Orbitron', sans-serif; }
+
+        /* Animation for views appearing */
+        .view-fade-in {
+            animation: fadeIn 0.6s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom scrollbar for a polished look */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- ===== HEADER ===== -->
+    <header class="bg-white/90 backdrop-blur-lg shadow-sm sticky top-0 z-40 border-b border-slate-100">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+                <img src="logo.png" alt="Celeste Shop Logo" class="h-10 w-10 rounded-full object-cover shadow-md">
+                <h1 class="font-logo text-2xl md:text-3xl font-black text-slate-800 tracking-wider">CELESTE</h1>
+            </div>
+            <div>
+                <button id="login-btn" class="font-semibold py-2 px-5 rounded-full transition-all duration-200 shadow-sm flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 hover:border-slate-300 text-sm">Login</button>
+                <button id="logout-btn" class="font-semibold py-2 px-5 rounded-full transition-all duration-200 shadow-sm flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-400 bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 text-sm hidden">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT AREA ===== -->
+    <main id="main-content" class="container mx-auto p-4 sm:p-6 lg:p-8 min-h-[75vh]">
+        <!-- Loading Spinner -->
+        <div id="loader" class="flex justify-center items-center h-96">
+            <div class="w-16 h-16 border-4 border-slate-200 border-t-blue-500 rounded-full animate-spin"></div>
+        </div>
+        
+        <!-- Home View -->
+        <div id="home-view" class="view hidden">
+            <section class="text-center bg-gradient-to-br from-blue-100 via-white to-sky-100 p-8 md:p-14 rounded-3xl mb-10 shadow-inner border border-slate-100">
+                <h2 class="font-logo text-4xl md:text-5xl font-extrabold text-slate-800 mb-4">Discover the Delightful</h2>
+                <p class="text-lg text-slate-600 max-w-2xl mx-auto mb-8">Explore our curated collection of unique and stylish products, crafted just for you.</p>
+                <a href="#products-grid-container" class="bg-gradient-to-br from-blue-500 to-sky-500 text-white border-b-4 border-blue-700 active:border-b-2 active:translate-y-1 shadow-blue-500/30 hover:shadow-blue-500/50 font-bold py-3 px-8 rounded-full transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1 inline-flex items-center justify-center gap-2 focus:outline-none focus:ring-4 focus:ring-blue-300/50">Start Shopping</a>
+            </section>
+            <div id="products-grid-container">
+                 <h3 class="text-2xl font-bold text-slate-700 mb-6 px-2">Our Collection</h3>
+                 <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 md:gap-8"></div>
+            </div>
+        </div>
+
+        <!-- Product Detail View -->
+        <div id="product-detail-view" class="view hidden"></div>
+
+        <!-- Admin View -->
+        <div id="admin-view" class="view hidden"></div>
+    </main>
+    
+    <!-- ===== FOOTER ===== -->
+    <footer class="bg-slate-800 text-slate-300 mt-16">
+        <div class="container mx-auto p-8 text-center">
+            <h3 class="font-logo text-2xl font-bold text-white mb-4">CELESTE</h3>
+            <p class="mb-4">Discover the Delightful.</p>
+            <p class="text-sm text-slate-400">&copy; 2025 Celeste Shop. All Rights Reserved.</p>
+        </div>
+    </footer>
+    
+    <!-- ===== LOGIN MODAL ===== -->
+    <div id="login-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center transition-opacity duration-300 z-50 opacity-0 pointer-events-none">
+        <div id="login-modal-content" class="bg-white p-8 rounded-2xl shadow-2xl w-11/12 max-w-sm transform transition-all scale-95">
+             <div class="flex justify-between items-center mb-6">
+                 <h2 class="text-2xl font-bold text-slate-800">Admin Login</h2>
+                 <button id="close-modal-btn" class="text-slate-400 hover:text-slate-600 transition-colors"><i data-feather="x"></i></button>
+             </div>
+             <form id="admin-login-form">
+                <input type="password" id="admin-password" placeholder="Enter Admin Password" class="w-full p-3 text-center bg-slate-100 border-2 border-transparent rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-400 transition-all placeholder:text-slate-400 mb-4">
+                <button type="submit" class="w-full bg-gradient-to-br from-blue-500 to-sky-500 text-white border-b-4 border-blue-700 active:border-b-2 active:translate-y-1 shadow-blue-500/30 hover:shadow-blue-500/50 font-bold py-3 px-7 rounded-full transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex items-center justify-center gap-2 focus:outline-none focus:ring-4 focus:ring-blue-300/50">Access Dashboard</button>
+             </form>
+        </div>
+    </div>
+    
+    <!-- ===== VIDEO MODAL ===== -->
+    <div id="video-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center transition-opacity duration-300 z-[60] opacity-0 pointer-events-none">
+        <div id="video-modal-content" class="relative w-11/12 max-w-4xl transform transition-all scale-95">
+             <button id="close-video-modal-btn" class="absolute -top-4 -right-4 bg-white rounded-full p-2 text-slate-600 hover:text-red-500 hover:scale-110 transition-all shadow-lg"><i data-feather="x" class="w-6 h-6"></i></button>
+             <div id="video-player-container" class="aspect-video bg-black rounded-lg overflow-hidden shadow-2xl"></div>
+        </div>
+    </div>
+
+
+    <!-- ===== TOAST NOTIFICATION ===== -->
+    <div id="toast-notification" class="fixed top-5 right-5 py-3 px-6 rounded-lg text-white shadow-xl translate-x-[120%] transition-transform duration-500 ease-in-out z-[100] flex items-center gap-3">
+        <span id="toast-icon"></span>
+        <span id="toast-message"></span>
+    </div>
+
+    <script type="module">
+        // =================================================
+        // =====           CONFIGURATION               =====
+        // =================================================
+        const SUPABASE_URL = 'https://mijwgsgsjixpvmlmmspv.supabase.co'; 
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1pandnc2dzaml4cHZtbG1tc3B2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTc4NDc5MzQsImV4cCI6MjA3MzQyMzkzNH0.Vt0CkaVMYfHwqTaiISNJfMyAkHHyhEDgKsGfZlzStYk';
+        const WHATSAPP_NUMBER = '94728020200';
+        const DELIVERY_FEE = 400.00;
+        const ADMIN_PASSWORD = 'celeste123';
+        
+        // =================================================
+        // =====     !! IMPORTANT SUPABASE SETUP !!    =====
+        // =================================================
+        // Oyage Supabase 'products' table eke aluth column hadanna ona.
+        // 1. image_urls (s ekka) | Type: text[] (array of text)
+        // 2. video_url           | Type: text
+        // Me wenaskam nathuwa aluth features weda karanne na.
+        
+        // =================================================
+        // =====      INITIALIZATION & STATE           =====
+        // =================================================
+        const { createClient } = supabase;
+        const dbClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        
+        let products = [];
+        let selectedProduct = null;
+
+        // DOM Elements
+        const loader = document.getElementById('loader');
+        const views = { home: document.getElementById('home-view'), product: document.getElementById('product-detail-view'), admin: document.getElementById('admin-view'), };
+        const loginModal = document.getElementById('login-modal');
+        const videoModal = document.getElementById('video-modal');
+        const loginBtn = document.getElementById('login-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const toast = document.getElementById('toast-notification');
+        
+        // =================================================
+        // =====         CORE FUNCTIONS                =====
+        // =================================================
+
+        const switchView = (viewName) => {
+            Object.values(views).forEach(v => v.classList.add('hidden'));
+            if(views[viewName]) {
+                views[viewName].classList.remove('hidden', 'view-fade-in');
+                void views[viewName].offsetWidth; 
+                views[viewName].classList.add('view-fade-in');
+            }
+            window.scrollTo(0, 0);
+        };
+        
+        window.goHome = () => { switchView('home'); };
+
+        const showToast = (message, isError = false) => {
+            toast.querySelector('#toast-message').textContent = message;
+            const iconContainer = toast.querySelector('#toast-icon');
+            if (isError) {
+                toast.style.backgroundColor = '#ef4444'; // red-500
+                iconContainer.innerHTML = `<i data-feather="alert-triangle" class="w-5 h-5"></i>`;
+            } else {
+                toast.style.backgroundColor = '#22c55e'; // green-500
+                iconContainer.innerHTML = `<i data-feather="check-circle" class="w-5 h-5"></i>`;
+            }
+            feather.replace();
+            toast.classList.add('translate-x-0');
+            toast.classList.remove('translate-x-[120%]');
+            setTimeout(() => {
+                toast.classList.remove('translate-x-0');
+                toast.classList.add('translate-x-[120%]');
+            }, 3000);
+        };
+
+        // =================================================
+        // =====      DATA FETCHING & RENDERING        =====
+        // =================================================
+        
+        async function fetchAndRenderProducts() {
+            const { data, error } = await dbClient.from('products').select('*');
+            if (error) { showToast('Error: Products load karanna bari una.', true); console.error("Supabase Error:", error); return; }
+            products = data;
+            const grid = document.getElementById('products-grid');
+            if (products.length === 0) {
+                 grid.innerHTML = `<p class="col-span-full text-center text-slate-500 py-10">No products available yet.</p>`;
+                 return;
+            }
+            grid.innerHTML = products.map(p => {
+                const displayImage = (p.image_urls && p.image_urls.length > 0) ? p.image_urls[0] : p.image_url;
+                return `
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-slate-100/80 transform transition-all duration-400 ease-in-out hover:shadow-2xl hover:-translate-y-2 group cursor-pointer" onclick="showProductDetail(${p.id})">
+                    <div class="overflow-hidden h-56 bg-slate-100 relative">
+                        <img src="${displayImage}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" onerror="this.src='https://placehold.co/400x400/e2e8f0/475569?text=Image+Not+Found'">
+                        ${p.video_url ? '<div class="absolute top-3 right-3 bg-white/80 backdrop-blur-sm rounded-full p-2 text-blue-500 shadow-md"><i data-feather="play-circle" class="w-5 h-5"></i></div>' : ''}
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-semibold text-lg truncate text-slate-800">${p.name}</h3>
+                        <div class="flex justify-between items-center mt-2">
+                            <p class="text-slate-800 font-bold text-xl">Rs. ${p.price.toFixed(2)}</p>
+                            <button class="font-semibold py-1.5 px-4 rounded-full transition-all duration-200 shadow-sm flex items-center justify-center gap-2 focus:outline-none bg-slate-100 text-slate-600 group-hover:bg-blue-500 group-hover:text-white text-xs">View</button>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+            feather.replace();
+        }
+
+        window.showProductDetail = (productId) => {
+            selectedProduct = products.find(p => p.id === productId);
+            if (!selectedProduct) return;
+            const productImages = (selectedProduct.image_urls && selectedProduct.image_urls.length > 0) ? selectedProduct.image_urls : [selectedProduct.image_url];
+            
+            views.product.innerHTML = `
+                <div class="bg-white p-4 sm:p-6 md:p-8 rounded-2xl shadow-xl max-w-5xl mx-auto">
+                    <button onclick="goHome()" class="font-semibold py-2 px-5 rounded-full transition-all duration-200 shadow-sm flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 hover:border-slate-300 text-sm mb-6">
+                        <i data-feather="arrow-left" class="w-4 h-4"></i> Back to Shop
+                    </button>
+                    <div id="product-content" class="view-fade-in">
+                        <div class="grid md:grid-cols-2 gap-8 lg:gap-12">
+                            <div>
+                                <div class="rounded-lg shadow-lg overflow-hidden aspect-square mb-4 bg-slate-100">
+                                     <img id="main-product-image" src="${productImages[0]}" alt="${selectedProduct.name}" class="w-full h-full object-cover transition-opacity duration-300" onerror="this.src='https://placehold.co/600x600/e2e8f0/475569?text=Image+Not+Found'">
+                                </div>
+                                <div class="flex flex-wrap gap-3 justify-center">
+                                    <div id="thumbnail-container" class="flex flex-wrap gap-3">
+                                        ${productImages.map((imgUrl, index) => `
+                                            <img src="${imgUrl}" alt="Thumbnail ${index + 1}" class="w-20 h-20 object-cover rounded-md cursor-pointer border-2 transition-all ${index === 0 ? 'border-blue-500' : 'border-transparent hover:border-slate-300'}">
+                                        `).join('')}
+                                    </div>
+                                    ${selectedProduct.video_url ? `
+                                        <div id="video-thumb-btn" class="w-20 h-20 bg-slate-800 rounded-md cursor-pointer border-2 border-transparent hover:border-blue-500 flex flex-col items-center justify-center text-white transition-all">
+                                            <i data-feather="video" class="w-8 h-8"></i>
+                                            <span class="text-xs mt-1 font-semibold">Video</span>
+                                        </div>` : ''}
+                                </div>
+                            </div>
+                            <div class="flex flex-col">
+                                <h2 class="text-3xl md:text-4xl font-bold text-slate-800 mb-2">${selectedProduct.name}</h2>
+                                <p class="text-3xl font-semibold text-slate-800 mb-4">Rs. ${selectedProduct.price.toFixed(2)}</p>
+                                <p class="text-slate-600 mb-6 flex-grow leading-relaxed">${selectedProduct.description}</p>
+                                <div class="bg-slate-50 p-5 rounded-lg border border-slate-200">
+                                    <div class="mb-5"><h3 class="font-semibold text-slate-700 mb-3 text-md">Select Color:</h3><div id="detail-colors" class="flex flex-wrap gap-3"></div></div>
+                                    <div class="mb-6"><h3 class="font-semibold text-slate-700 mb-3 text-md">Quantity:</h3><div class="flex items-center gap-3 bg-white rounded-full p-1 w-fit shadow-inner border border-slate-200"><button id="qty-minus" class="bg-slate-200 hover:bg-slate-300 rounded-full h-9 w-9 text-2xl font-bold transition-colors flex items-center justify-center">-</button><span id="qty-value" class="text-xl font-bold w-12 text-center text-slate-800">1</span><button id="qty-plus" class="bg-slate-200 hover:bg-slate-300 rounded-full h-9 w-9 text-2xl font-bold transition-colors flex items-center justify-center">+</button></div></div>
+                                    <button id="place-order-btn" class="w-full bg-gradient-to-br from-blue-500 to-sky-500 text-white border-b-4 border-blue-700 active:border-b-2 active:translate-y-1 shadow-blue-500/30 hover:shadow-blue-500/50 font-bold py-3 px-7 rounded-full transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex items-center justify-center gap-3 focus:outline-none focus:ring-4 focus:ring-blue-300/50 text-lg"><i data-feather="shopping-cart"></i> Place Order</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="order-form-container" class="hidden">${getOrderFormHTML()}</div>
+                </div>`;
+            feather.replace();
+            const detailView = views.product;
+            let quantity = 1;
+            const validColors = Array.isArray(selectedProduct.colors) ? selectedProduct.colors : [];
+            let selectedColor = validColors.length > 0 ? validColors[0] : 'Default';
+            const mainImage = detailView.querySelector('#main-product-image');
+            const thumbnails = detailView.querySelectorAll('#thumbnail-container img');
+            thumbnails.forEach((thumb, index) => {
+                thumb.onclick = () => {
+                    mainImage.style.opacity = '0';
+                    setTimeout(() => { mainImage.src = productImages[index]; mainImage.style.opacity = '1'; }, 200);
+                    thumbnails.forEach(t => t.classList.remove('border-blue-500'));
+                    thumb.classList.add('border-blue-500');
+                };
+            });
+            const videoThumbBtn = detailView.querySelector('#video-thumb-btn');
+            if(videoThumbBtn) videoThumbBtn.onclick = () => showVideoPlayer(selectedProduct.video_url);
+            const colorsEl = detailView.querySelector('#detail-colors');
+            if (validColors.length === 0) { colorsEl.innerHTML = `<p class="text-sm text-slate-500">No color options available.</p>`; } 
+            else { colorsEl.innerHTML = validColors.map(c => `<div data-color="${c}" title="${c}" class="h-9 w-9 rounded-full border-2 border-slate-200 transition-all duration-200 flex items-center justify-center cursor-pointer hover:border-blue-400" style="background-color: ${c.toLowerCase().replace(/\s/g, '')};"></div>`).join(''); }
+            const swatches = colorsEl.querySelectorAll('[data-color]');
+            const selectSwatch = (el) => {
+                swatches.forEach(s => s.classList.remove('ring-2', 'ring-offset-2', 'ring-blue-500'));
+                if(el) { el.classList.add('ring-2', 'ring-offset-2', 'ring-blue-500'); selectedColor = el.dataset.color; }
+            };
+            swatches.forEach(swatch => swatch.onclick = () => selectSwatch(swatch));
+            if (swatches.length > 0) selectSwatch(swatches[0]);
+            const qtyVal = detailView.querySelector('#qty-value');
+            detailView.querySelector('#qty-plus').onclick = () => { qtyVal.textContent = ++quantity; };
+            detailView.querySelector('#qty-minus').onclick = () => { if (quantity > 1) qtyVal.textContent = --quantity; };
+            detailView.querySelector('#place-order-btn').onclick = () => {
+                detailView.querySelector('#product-content').classList.add('hidden');
+                const formContainer = detailView.querySelector('#order-form-container');
+                formContainer.classList.remove('hidden');
+                formContainer.querySelector('#back-to-details').onclick = () => {
+                     detailView.querySelector('#product-content').classList.remove('hidden');
+                     formContainer.classList.add('hidden');
+                };
+                formContainer.querySelector('#order-form').onsubmit = (e) => {
+                    e.preventDefault();
+                    const formData = new FormData(e.target);
+                    const fullName = formData.get('full-name'), address = `${formData.get('address')}, ${formData.get('city')}, ${formData.get('district')}`, contact = formData.get('contact');
+                    const total = (selectedProduct.price * quantity) + DELIVERY_FEE;
+                    const message = `*✨ New Order from Celeste ✨*\n\n*Product:* ${selectedProduct.name}\n*Color:* ${selectedColor}\n*Quantity:* ${quantity}\n*Total:* *Rs. ${total.toFixed(2)}* (incl. delivery)\n\n--- Customer Details ---\n*Name:* ${fullName}\n*Address:* ${address}\n*Contact:* ${contact}`;
+                    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
+                    showToast('Order details sent to WhatsApp!');
+                    goHome();
+                };
+            };
+            switchView('product');
+        };
+        
+        const getOrderFormHTML = () => `
+            <div class="view-fade-in">
+                <button id="back-to-details" class="text-sm text-blue-500 mb-4 hover:underline flex items-center gap-1"><i data-feather="chevron-left" class="w-4 h-4"></i> Back to details</button>
+                <h2 class="text-3xl font-bold text-slate-800 mb-1">Shipping Details</h2>
+                <p class="text-slate-500 mb-6">Enter your info to complete the order.</p>
+                <form id="order-form" class="space-y-4 max-w-lg">
+                    <div class="relative flex items-center"><span class="absolute left-4 text-slate-400"><i data-feather="user"></i></span><input required name="full-name" type="text" placeholder="Full Name" class="w-full p-3 pl-12 bg-slate-100 border-2 border-transparent rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-400 transition-all placeholder:text-slate-400"></div>
+                    <div class="relative flex items-center"><span class="absolute left-4 text-slate-400"><i data-feather="map-pin"></i></span><input required name="address" type="text" placeholder="Address (Line 1)" class="w-full p-3 pl-12 bg-slate-100 border-2 border-transparent rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-400 transition-all placeholder:text-slate-400"></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><div class="relative flex items-center"><span class="absolute left-4 text-slate-400"><i data-feather="map"></i></span><input required name="city" type="text" placeholder="City" class="w-full p-3 pl-12 bg-slate-100 border-2 border-transparent rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-400 transition-all placeholder:text-slate-400"></div><div class="relative flex items-center"><span class="absolute left-4 text-slate-400"><i data-feather="compass"></i></span><input required name="district" type="text" placeholder="District" class="w-full p-3 pl-12 bg-slate-100 border-2 border-transparent rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-400 transition-all placeholder:text-slate-400"></div></div>
+                    <div class="relative flex items-center"><span class="absolute left-4 text-slate-400"><i data-feather="phone"></i></span><input required name="contact" type="tel" placeholder="Contact Number" class="w-full p-3 pl-12 bg-slate-100 border-2 border-transparent rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-400 transition-all placeholder:text-slate-400"></div>
+                    <div class="p-4 bg-blue-50 rounded-lg text-blue-800 text-center border border-blue-200">Delivery Fee: <span class="font-semibold">Rs. ${DELIVERY_FEE.toFixed(2)}</span></div>
+                    <button type="submit" class="w-full bg-gradient-to-br from-blue-500 to-sky-500 text-white border-b-4 border-blue-700 active:border-b-2 active:translate-y-1 shadow-blue-500/30 hover:shadow-blue-500/50 font-bold py-3 px-7 rounded-full transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex items-center justify-center gap-3 focus:outline-none focus:ring-4 focus:ring-blue-300/50 !text-base"><i data-feather="send"></i> Confirm & Send on WhatsApp</button>
+                </form>
+            </div>`;
+
+        // =================================================
+        // =====        VIDEO PLAYER LOGIC             =====
+        // =================================================
+        const showVideoPlayer = (url) => {
+            const embedHtml = getVideoEmbedHTML(url);
+            if (!embedHtml) { showToast("Invalid video URL.", true); return; }
+            document.getElementById('video-player-container').innerHTML = embedHtml;
+            videoModal.classList.remove('opacity-0', 'pointer-events-none');
+            videoModal.querySelector('#video-modal-content').classList.remove('scale-95');
+        };
+
+        const closeVideoPlayer = () => {
+            document.getElementById('video-player-container').innerHTML = '';
+            videoModal.classList.add('opacity-0', 'pointer-events-none');
+            videoModal.querySelector('#video-modal-content').classList.add('scale-95');
+        };
+        
+        document.getElementById('close-video-modal-btn').onclick = closeVideoPlayer;
+        videoModal.onclick = (e) => { if(e.target === videoModal) closeVideoPlayer(); };
+
+        const getVideoEmbedHTML = (url) => {
+            let videoId;
+            if (url.includes("youtube.com/watch?v=")) videoId = new URL(url).searchParams.get("v");
+            else if (url.includes("youtu.be/")) videoId = new URL(url).pathname.slice(1);
+            if (videoId) return `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+            
+            if (url.includes("vimeo.com/")) videoId = new URL(url).pathname.slice(1);
+            if (videoId) return `<iframe class="w-full h-full" src="https://player.vimeo.com/video/${videoId}?autoplay=1" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+            return null;
+        }
+
+        // =================================================
+        // =====            ADMIN LOGIC                =====
+        // =================================================
+        const openLoginModal = () => { loginModal.classList.remove('opacity-0', 'pointer-events-none'); loginModal.querySelector('#login-modal-content').classList.remove('scale-95'); };
+        const closeLoginModal = () => { loginModal.classList.add('opacity-0', 'pointer-events-none'); loginModal.querySelector('#login-modal-content').classList.add('scale-95'); document.getElementById('admin-login-form').reset(); };
+        loginBtn.onclick = openLoginModal;
+        document.getElementById('close-modal-btn').onclick = closeLoginModal;
+        loginModal.onclick = (e) => { if(e.target === loginModal) closeLoginModal(); };
+        document.getElementById('admin-login-form').onsubmit = (e) => {
+            e.preventDefault();
+            if (e.target.querySelector('#admin-password').value === ADMIN_PASSWORD) {
+                closeLoginModal(); showAdminDashboard(); loginBtn.classList.add('hidden'); logoutBtn.classList.remove('hidden'); showToast('Admin access granted!');
+            } else { showToast('Incorrect Password!', true); }
+        };
+        const showAdminDashboard = () => {
+            views.admin.innerHTML = `
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-xl max-w-4xl mx-auto">
+                    <div class="flex flex-wrap justify-between items-center mb-6 border-b border-slate-200 pb-4 gap-4">
+                        <h2 class="text-3xl font-bold text-slate-800">Admin Dashboard</h2>
+                        <button onclick="goHome()" class="font-semibold py-2 px-5 rounded-full transition-all duration-200 shadow-sm flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 hover:border-slate-300 text-sm"><i data-feather="eye" class="w-4 h-4"></i> View Shop</button>
+                    </div>
+                    <h3 class="text-2xl font-semibold text-slate-700 mb-5">Add New Product</h3>
+                    <form id="add-product-form" class="space-y-4">
+                        <input required type="text" name="product-name" placeholder="Product Name" class="w-full p-3 bg-slate-100 border-2 border-transparent rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-400 transition-all placeholder:text-slate-400">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <input required type="number" name="product-price" placeholder="Price (Rs.)" class="w-full p-3 bg-slate-100 border-2 border-transparent rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-400 transition-all placeholder:text-slate-400">
+                            <input required type="text" name="product-colors" placeholder="Colors (e.g., Red,Blue,Green)" class="w-full p-3 bg-slate-100 border-2 border-transparent rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-400 transition-all placeholder:text-slate-400">
+                        </div>
+                        <textarea required name="product-image-urls" placeholder="Product Image URLs (comma-separated)" class="w-full p-3 bg-slate-100 border-2 border-transparent rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-400 transition-all placeholder:text-slate-400" rows="3"></textarea>
+                        <input type="url" name="product-video-url" placeholder="Product Video URL (YouTube/Vimeo)" class="w-full p-3 bg-slate-100 border-2 border-transparent rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-400 transition-all placeholder:text-slate-400">
+                        <textarea required name="product-description" placeholder="Product Description" class="w-full p-3 bg-slate-100 border-2 border-transparent rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-400 transition-all placeholder:text-slate-400" rows="4"></textarea>
+                        <button type="submit" class="w-full sm:w-auto bg-gradient-to-br from-blue-500 to-sky-500 text-white border-b-4 border-blue-700 active:border-b-2 active:translate-y-1 shadow-blue-500/30 hover:shadow-blue-500/50 font-bold py-3 px-8 rounded-full transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex items-center justify-center gap-2 focus:outline-none focus:ring-4 focus:ring-blue-300/50"><i data-feather="plus-circle"></i> Add Product</button>
+                    </form>
+                </div>`;
+            feather.replace();
+            views.admin.querySelector('#add-product-form').onsubmit = handleAddProduct;
+            switchView('admin');
+        };
+        const handleAddProduct = async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+            const submitBtn = form.querySelector('button[type="submit"]');
+            submitBtn.disabled = true; 
+            submitBtn.innerHTML = `<div class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div><span>Adding...</span>`;
+            const newProduct = {
+                name: formData.get('product-name'), 
+                price: parseFloat(formData.get('product-price')),
+                description: formData.get('product-description'),
+                colors: formData.get('product-colors').split(',').map(c => c.trim()).filter(Boolean),
+                image_urls: formData.get('product-image-urls').split(',').map(url => url.trim()).filter(Boolean),
+                video_url: formData.get('product-video-url').trim() || null
+            };
+            const { error } = await dbClient.from('products').insert([newProduct]);
+            submitBtn.disabled = false; 
+            submitBtn.innerHTML = `<i data-feather="plus-circle"></i> Add Product`;
+            feather.replace();
+            if (error) { showToast('Error: Product eka add karanna bari una.', true); console.error("Supabase insert error:", error);
+            } else { showToast('Product added successfully!'); form.reset(); fetchAndRenderProducts(); }
+        };
+        logoutBtn.onclick = () => {
+             loginBtn.classList.remove('hidden');
+             logoutBtn.classList.add('hidden');
+             goHome();
+             showToast("Logged out successfully.");
+        };
+
+        // =================================================
+        // =====           APP STARTUP                 =====
+        // =================================================
+        async function initializeApp() {
+            feather.replace();
+            await fetchAndRenderProducts();
+            loader.style.display = 'none';
+            switchView('home');
+        }
+        
+        initializeApp();
+    </script>
+</body>
+</html>
+
